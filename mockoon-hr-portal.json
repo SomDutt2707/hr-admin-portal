@@ -1,0 +1,652 @@
+{
+  "uuid": "7c65db48-d908-4ef9-8b8b-7f817152062d",
+  "lastMigration": 33,
+  "name": "HR-Admin-Portal-API",
+  "endpointPrefix": "",
+  "latency": 150,
+  "port": 3001,
+  "hostname": "0.0.0.0",
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "13fb98be-dc88-4e03-aaa8-4953f7d296ac",
+      "type": "http",
+      "documentation": "Login for Maker, Checker, and Viewer",
+      "method": "post",
+      "endpoint": "auth/login",
+      "responses": [
+        {
+          "uuid": "71d9349c-6bac-481c-9788-8114312239d1",
+          "body": "{\n  \"token\": \"mock-token-maker-101\",\n  \"user\": {\n    \"id\": \"U001\",\n    \"username\": \"maker1\",\n    \"name\": \"Rahul Sharma (Maker)\",\n    \"role\": \"MAKER\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Maker Login",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "username",
+              "value": "maker1",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "password",
+              "value": "maker@123",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "91341af2-20d1-46a0-af4c-186568289978",
+          "body": "{\n  \"token\": \"mock-token-checker-202\",\n  \"user\": {\n    \"id\": \"U002\",\n    \"username\": \"checker1\",\n    \"name\": \"Priya Verma (Checker)\",\n    \"role\": \"CHECKER\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Checker Login",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "username",
+              "value": "checker1",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "password",
+              "value": "checker@123",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "9836aab8-f134-41ee-bf0b-1457a65ceecf",
+          "body": "{\n  \"token\": \"mock-token-viewer-303\",\n  \"user\": {\n    \"id\": \"U003\",\n    \"username\": \"viewer1\",\n    \"name\": \"Amit Singh (Viewer)\",\n    \"role\": \"VIEWER\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Viewer Login",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "username",
+              "value": "viewer1",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "password",
+              "value": "viewer@123",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "09176af1-2d78-4a1a-974b-79db1e2b8e49",
+          "body": "{\n  \"message\": \"Invalid username or password.\"\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "Invalid Credentials",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "rules": [],
+          "rulesOperator": "OR",
+          "default": true,
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "2931ded9-16f2-4047-9efd-3d1ba6b3db2f",
+      "type": "http",
+      "documentation": "Dashboard summary counts",
+      "method": "get",
+      "endpoint": "dashboard/summary",
+      "responses": [
+        {
+          "uuid": "04973336-476d-4805-8185-8c70975b3677",
+          "body": "{\n  \"totalEmployees\": 4,\n  \"totalDepartments\": 3,\n  \"totalDesignations\": 3,\n  \"pendingRequests\": 2\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Summary Counts",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "default": true,
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "streamingMode": null,
+      "streamingInterval": 0,
+      "responseMode": null
+    },
+    {
+      "uuid": "8265257d-7900-4fd4-aa13-1ea29777e137",
+      "type": "crud",
+      "documentation": "Employees Master Data",
+      "method": "",
+      "endpoint": "employees",
+      "responses": [
+        {
+          "uuid": "b16035f1-e01b-4ad7-8ab1-cd89b5308dd5",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Employees CRUD",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "databucketID": "bucket-employees",
+          "default": true,
+          "bodyType": "INLINE",
+          "filePath": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "streamingMode": null,
+      "streamingInterval": 0,
+      "responseMode": null
+    },
+    {
+      "uuid": "3fc3837a-ca18-4bdd-9af0-7a310c7a096c",
+      "type": "crud",
+      "documentation": "Employee Types Master Data",
+      "method": "",
+      "endpoint": "employee-types",
+      "responses": [
+        {
+          "uuid": "3e4488b1-944c-4ada-93d7-13bb16f28622",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Employee Types CRUD",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "databucketID": "bucket-employee-types",
+          "default": true,
+          "bodyType": "INLINE",
+          "filePath": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "streamingMode": null,
+      "streamingInterval": 0,
+      "responseMode": null
+    },
+    {
+      "uuid": "afc50118-c1e5-41f8-970d-bdd60acd0257",
+      "type": "crud",
+      "documentation": "Departments Master Data",
+      "method": "",
+      "endpoint": "departments",
+      "responses": [
+        {
+          "uuid": "6b153851-c25f-4ecd-b6bb-c3f743584007",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Departments CRUD",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "databucketID": "bucket-departments",
+          "default": true,
+          "bodyType": "INLINE",
+          "filePath": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "streamingMode": null,
+      "streamingInterval": 0,
+      "responseMode": null
+    },
+    {
+      "uuid": "f7e80720-8b90-42c4-9db4-eff23be93d01",
+      "type": "crud",
+      "documentation": "Designations Master Data",
+      "method": "",
+      "endpoint": "designations",
+      "responses": [
+        {
+          "uuid": "7aad563d-afa8-4af7-a583-2fb5b845ec90",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Designations CRUD",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "databucketID": "bucket-designations",
+          "default": true,
+          "bodyType": "INLINE",
+          "filePath": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "streamingMode": null,
+      "streamingInterval": 0,
+      "responseMode": null
+    },
+    {
+      "uuid": "03721d96-4c4f-4745-be2c-2de997f70204",
+      "type": "crud",
+      "documentation": "Attendance Master Data",
+      "method": "",
+      "endpoint": "attendance",
+      "responses": [
+        {
+          "uuid": "98bf7ca8-7714-4c65-8228-228879ae492e",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Attendance CRUD",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "databucketID": "bucket-attendance",
+          "default": true,
+          "bodyType": "INLINE",
+          "filePath": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "streamingMode": null,
+      "streamingInterval": 0,
+      "responseMode": null
+    },
+    {
+      "uuid": "b6746f97-3045-425e-9b1f-ff97e6fc1025",
+      "type": "crud",
+      "documentation": "Maker-Checker Pending Requests",
+      "method": "",
+      "endpoint": "activities",
+      "responses": [
+        {
+          "uuid": "e5ad1e11-9ab2-4888-ba55-fb0924163df8",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Activities CRUD",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "databucketID": "bucket-activities",
+          "default": true,
+          "bodyType": "INLINE",
+          "filePath": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "streamingMode": null,
+      "streamingInterval": 0,
+      "responseMode": null
+    },
+    {
+      "uuid": "21c4ea0e-d587-4cdf-8cbd-0ea97c184e3a",
+      "type": "http",
+      "documentation": "Approve a pending request",
+      "method": "post",
+      "endpoint": "activities/:id/approve",
+      "responses": [
+        {
+          "uuid": "ef393d68-2c46-4661-b830-6ef6dad57948",
+          "body": "{\n  \"message\": \"Request approved successfully\",\n  \"requestId\": \"{{urlParam 'id'}}\",\n  \"status\": \"APPROVED\"\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Approved",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "default": true,
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "streamingMode": null,
+      "streamingInterval": 0,
+      "responseMode": null
+    },
+    {
+      "uuid": "68967d2a-cec5-4bb5-90fb-d411f06badd7",
+      "type": "http",
+      "documentation": "Reject a pending request",
+      "method": "post",
+      "endpoint": "activities/:id/reject",
+      "responses": [
+        {
+          "uuid": "92d4cb8c-a3e1-4f15-acd4-968e8bf05b3d",
+          "body": "{\n  \"message\": \"Request rejected successfully\",\n  \"requestId\": \"{{urlParam 'id'}}\",\n  \"status\": \"REJECTED\"\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Rejected",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "default": true,
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "streamingMode": null,
+      "streamingInterval": 0,
+      "responseMode": null
+    },
+    {
+      "uuid": "e10bbfb8-a8fc-4e6d-b785-7a01ced3e8af",
+      "type": "crud",
+      "documentation": "Audit History Records",
+      "method": "",
+      "endpoint": "audit",
+      "responses": [
+        {
+          "uuid": "90b338be-e18f-4cc0-9254-cc49f07c6c6f",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Audit CRUD",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "databucketID": "bucket-audit",
+          "default": true,
+          "bodyType": "INLINE",
+          "filePath": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "streamingMode": null,
+      "streamingInterval": 0,
+      "responseMode": null
+    }
+  ],
+  "rootChildren": [
+    {
+      "type": "route",
+      "uuid": "13fb98be-dc88-4e03-aaa8-4953f7d296ac"
+    },
+    {
+      "type": "route",
+      "uuid": "2931ded9-16f2-4047-9efd-3d1ba6b3db2f"
+    },
+    {
+      "type": "route",
+      "uuid": "8265257d-7900-4fd4-aa13-1ea29777e137"
+    },
+    {
+      "type": "route",
+      "uuid": "3fc3837a-ca18-4bdd-9af0-7a310c7a096c"
+    },
+    {
+      "type": "route",
+      "uuid": "afc50118-c1e5-41f8-970d-bdd60acd0257"
+    },
+    {
+      "type": "route",
+      "uuid": "f7e80720-8b90-42c4-9db4-eff23be93d01"
+    },
+    {
+      "type": "route",
+      "uuid": "03721d96-4c4f-4745-be2c-2de997f70204"
+    },
+    {
+      "type": "route",
+      "uuid": "b6746f97-3045-425e-9b1f-ff97e6fc1025"
+    },
+    {
+      "type": "route",
+      "uuid": "21c4ea0e-d587-4cdf-8cbd-0ea97c184e3a"
+    },
+    {
+      "type": "route",
+      "uuid": "68967d2a-cec5-4bb5-90fb-d411f06badd7"
+    },
+    {
+      "type": "route",
+      "uuid": "e10bbfb8-a8fc-4e6d-b785-7a01ced3e8af"
+    }
+  ],
+  "proxyMode": false,
+  "proxyHost": "",
+  "proxyRemovePrefix": false,
+  "tlsOptions": {
+    "enabled": false,
+    "type": "CERT",
+    "pfxPath": "",
+    "certPath": "",
+    "keyPath": "",
+    "caPath": "",
+    "passphrase": ""
+  },
+  "cors": true,
+  "headers": [
+    {
+      "key": "Access-Control-Allow-Origin",
+      "value": "*"
+    },
+    {
+      "key": "Access-Control-Allow-Methods",
+      "value": "GET,POST,PUT,PATCH,DELETE,HEAD,OPTIONS"
+    },
+    {
+      "key": "Access-Control-Allow-Headers",
+      "value": "Content-Type, Origin, Accept, Authorization, Content-Length, X-Requested-With"
+    }
+  ],
+  "proxyReqHeaders": [],
+  "proxyResHeaders": [],
+  "data": [
+    {
+      "uuid": "0b650c93-a31a-422f-af1c-0292c6cf18f1",
+      "id": "bucket-employees",
+      "name": "Employees Data",
+      "documentation": "",
+      "value": "[\n  { \"id\": \"EMP-101\", \"employeeId\": \"EMP-101\", \"fullName\": \"Aarav Mehta\", \"email\": \"aarav.mehta@company.com\", \"department\": \"Engineering\", \"designation\": \"Senior Developer\", \"employeeType\": \"Full-Time\", \"salary\": 85000, \"status\": \"Active\" },\n  { \"id\": \"EMP-102\", \"employeeId\": \"EMP-102\", \"fullName\": \"Sneha Kapoor\", \"email\": \"sneha.kapoor@company.com\", \"department\": \"Human Resources\", \"designation\": \"HR Manager\", \"employeeType\": \"Full-Time\", \"salary\": 72000, \"status\": \"Active\" },\n  { \"id\": \"EMP-103\", \"employeeId\": \"EMP-103\", \"fullName\": \"Rohan Verma\", \"email\": \"rohan.verma@company.com\", \"department\": \"Finance\", \"designation\": \"Accountant\", \"employeeType\": \"Contract\", \"salary\": 55000, \"status\": \"Active\" },\n  { \"id\": \"EMP-104\", \"employeeId\": \"EMP-104\", \"fullName\": \"Neha Gupta\", \"email\": \"neha.gupta@company.com\", \"department\": \"Engineering\", \"designation\": \"QA Engineer\", \"employeeType\": \"Full-Time\", \"salary\": 62000, \"status\": \"Active\" }\n]"
+    },
+    {
+      "uuid": "04fa8834-cbaa-476d-bc14-5878c0a5b57c",
+      "id": "bucket-employee-types",
+      "name": "Employee Types Data",
+      "documentation": "",
+      "value": "[\n  { \"id\": \"ET-01\", \"code\": \"ET-01\", \"name\": \"Full-Time\", \"description\": \"Permanent salaried employees\", \"workingHours\": 8 },\n  { \"id\": \"ET-02\", \"code\": \"ET-02\", \"name\": \"Contract\", \"description\": \"Fixed-term project consultants\", \"workingHours\": 8 },\n  { \"id\": \"ET-03\", \"code\": \"ET-03\", \"name\": \"Intern\", \"description\": \"Trainee and internship role\", \"workingHours\": 6 }\n]"
+    },
+    {
+      "uuid": "07742269-7183-4310-b58d-b7c5cd0ed009",
+      "id": "bucket-departments",
+      "name": "Departments Data",
+      "documentation": "",
+      "value": "[\n  { \"id\": \"DEPT-01\", \"code\": \"DEPT-01\", \"name\": \"Engineering\", \"headOfDepartment\": \"Vikram Malhotra\", \"budget\": 500000 },\n  { \"id\": \"DEPT-02\", \"code\": \"DEPT-02\", \"name\": \"Human Resources\", \"headOfDepartment\": \"Sneha Kapoor\", \"budget\": 200000 },\n  { \"id\": \"DEPT-03\", \"code\": \"DEPT-03\", \"name\": \"Finance\", \"headOfDepartment\": \"Anil Joshi\", \"budget\": 300000 }\n]"
+    },
+    {
+      "uuid": "d33bbd51-a733-48ae-9922-b2df3e4565c4",
+      "id": "bucket-designations",
+      "name": "Designations Data",
+      "documentation": "",
+      "value": "[\n  { \"id\": \"DES-01\", \"code\": \"DES-01\", \"title\": \"Senior Developer\", \"department\": \"Engineering\", \"level\": 4 },\n  { \"id\": \"DES-02\", \"code\": \"DES-02\", \"title\": \"HR Manager\", \"department\": \"Human Resources\", \"level\": 5 },\n  { \"id\": \"DES-03\", \"code\": \"DES-03\", \"title\": \"QA Engineer\", \"department\": \"Engineering\", \"level\": 3 }\n]"
+    },
+    {
+      "uuid": "e5eb8a71-5a8d-4281-bf99-e23a33d0adef",
+      "id": "bucket-attendance",
+      "name": "Attendance Data",
+      "documentation": "",
+      "value": "[\n  { \"id\": \"ATT-01\", \"employeeId\": \"EMP-101\", \"employeeName\": \"Aarav Mehta\", \"date\": \"2026-11-20\", \"checkIn\": \"09:30\", \"checkOut\": \"18:15\", \"status\": \"Present\" },\n  { \"id\": \"ATT-02\", \"employeeId\": \"EMP-102\", \"employeeName\": \"Sneha Kapoor\", \"date\": \"2026-11-20\", \"checkIn\": \"09:45\", \"checkOut\": \"18:00\", \"status\": \"Present\" }\n]"
+    },
+    {
+      "uuid": "d7da431a-3ac8-4c21-8421-5bfc8ac13273",
+      "id": "bucket-activities",
+      "name": "Pending Requests Data",
+      "documentation": "",
+      "value": "[\n  { \"id\": \"REQ-1001\", \"module\": \"Employees\", \"action\": \"CREATE\", \"targetId\": \"EMP-105\", \"makerName\": \"Rahul Sharma (Maker)\", \"createdAt\": \"2026-11-21T10:30:00Z\", \"status\": \"PENDING\", \"oldData\": null, \"newData\": { \"id\": \"EMP-105\", \"employeeId\": \"EMP-105\", \"fullName\": \"Karan Nair\", \"email\": \"karan.nair@company.com\", \"department\": \"Engineering\", \"designation\": \"Senior Developer\", \"employeeType\": \"Full-Time\", \"salary\": 80000, \"status\": \"Active\" } },\n  { \"id\": \"REQ-1002\", \"module\": \"Departments\", \"action\": \"UPDATE\", \"targetId\": \"DEPT-01\", \"makerName\": \"Rahul Sharma (Maker)\", \"createdAt\": \"2026-11-21T11:15:00Z\", \"status\": \"PENDING\", \"oldData\": { \"id\": \"DEPT-01\", \"code\": \"DEPT-01\", \"name\": \"Engineering\", \"headOfDepartment\": \"Vikram Malhotra\", \"budget\": 500000 }, \"newData\": { \"id\": \"DEPT-01\", \"code\": \"DEPT-01\", \"name\": \"Engineering\", \"headOfDepartment\": \"Vikram Malhotra\", \"budget\": 650000 } }\n]"
+    },
+    {
+      "uuid": "5d04a1ba-1610-4871-bd71-c891c9b6afd3",
+      "id": "bucket-audit",
+      "name": "Audit History Data",
+      "documentation": "",
+      "value": "[\n  { \"id\": \"AUD-501\", \"requestId\": \"REQ-1000\", \"module\": \"Designations\", \"action\": \"CREATE\", \"makerName\": \"Rahul Sharma (Maker)\", \"checkerName\": \"Priya Verma (Checker)\", \"status\": \"APPROVED\", \"remarks\": \"Approved as per Q4 hiring plan\", \"actionDate\": \"2026-11-20T16:00:00Z\" }\n]"
+    }
+  ],
+  "callbacks": []
+}
