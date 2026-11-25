@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { AuthState, User } from '../../types';
+import type { AuthState, User } from '../../types';
 import { loginUser } from '../../services/authService';
 
 const savedUser = localStorage.getItem('user');

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { History, Search, Eye } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { getRequests } from '../../store/slices/hrSlice';
-import { MakerCheckerRequest } from '../../types';
+import type { MakerCheckerRequest } from '../../types';
 import Modal from '../../components/common/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
 
@@ -19,7 +19,7 @@ const AuditHistoryPage: React.FC = () => {
     dispatch(getRequests());
   }, [dispatch]);
 
-  const filteredLogs = [...requests]
+  const filteredLogs = (Array.isArray(requests) ? [...requests] : [])
     .reverse()
     .filter((log) => {
       const matchesModule = moduleFilter === 'ALL' || log.module === moduleFilter;

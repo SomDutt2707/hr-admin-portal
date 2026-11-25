@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { getEmployees, getRequests } from '../../store/slices/hrSlice';
 import { submitMakerRequest } from '../../services/hrService';
-import { Employee } from '../../types';
+import type { Employee } from '../../types';
 import Modal from '../../components/common/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
 
@@ -136,7 +136,7 @@ const EmployeesPage: React.FC = () => {
     }
   };
 
-  const filteredEmployees = employees.filter((emp) => {
+  const filteredEmployees = (Array.isArray(employees) ? employees : []).filter((emp) => {
     const matchesSearch =
       emp.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       emp.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||

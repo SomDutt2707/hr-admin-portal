@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { getEmployeeTypes, getRequests } from '../../store/slices/hrSlice';
 import { submitMakerRequest } from '../../services/hrService';
-import { EmployeeType } from '../../types';
+import type { EmployeeType } from '../../types';
 import Modal from '../../components/common/Modal';
 
 const employeeTypeValidationSchema = Yup.object({
@@ -127,7 +127,7 @@ const EmployeeTypesPage: React.FC = () => {
     }
   };
 
-  const filteredItems = employeeTypes.filter(
+  const filteredItems = (Array.isArray(employeeTypes) ? employeeTypes : []).filter(
     (item) =>
       item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.code.toLowerCase().includes(searchTerm.toLowerCase()) ||

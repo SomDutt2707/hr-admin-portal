@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { getAttendance, getRequests } from '../../store/slices/hrSlice';
 import { submitMakerRequest } from '../../services/hrService';
-import { Attendance } from '../../types';
+import type { Attendance } from '../../types';
 import Modal from '../../components/common/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
 
@@ -129,7 +129,7 @@ const AttendancePage: React.FC = () => {
     }
   };
 
-  const filteredItems = attendance.filter((item) => {
+  const filteredItems = (Array.isArray(attendance) ? attendance : []).filter((item) => {
     const matchesSearch =
       item.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||

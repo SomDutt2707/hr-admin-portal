@@ -11,7 +11,7 @@ import { toast } from 'react-toastify';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { getRequests, getDashboardSummary } from '../../store/slices/hrSlice';
 import { reviewMakerRequest } from '../../services/makerCheckerService';
-import { MakerCheckerRequest } from '../../types';
+import type { MakerCheckerRequest } from '../../types';
 import Modal from '../../components/common/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
 
@@ -68,7 +68,7 @@ const MakerCheckerPage: React.FC = () => {
     }
   };
 
-  const filteredRequests = [...requests]
+  const filteredRequests = (Array.isArray(requests) ? [...requests] : [])
     .reverse()
     .filter((req) => {
       const matchesTab = statusTab === 'ALL' || req.status === statusTab;
@@ -79,7 +79,7 @@ const MakerCheckerPage: React.FC = () => {
       return matchesTab && matchesSearch;
     });
 
-  const pendingCount = requests.filter((r) => r.status === 'PENDING').length;
+  const pendingCount = (Array.isArray(requests) ? requests : []).filter((r) => r.status === 'PENDING').length;
 
   return (
     <div className="space-y-5">

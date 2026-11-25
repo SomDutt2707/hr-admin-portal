@@ -13,7 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useAppSelector } from '../../store/store';
-import { UserRole } from '../../types';
+import type { UserRole } from '../../types';
 
 interface SidebarProps {
   isOpen: boolean;

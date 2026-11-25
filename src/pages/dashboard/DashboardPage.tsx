@@ -55,7 +55,7 @@ const DashboardPage: React.FC = () => {
     },
   ];
 
-  const recentRequests = [...requests].slice(-5).reverse();
+  const recentRequests = (Array.isArray(requests) ? [...requests] : []).slice(-5).reverse();
 
   return (
     <div className="space-y-6">

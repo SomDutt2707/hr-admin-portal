@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { getDepartments, getRequests } from '../../store/slices/hrSlice';
 import { submitMakerRequest } from '../../services/hrService';
-import { Department } from '../../types';
+import type { Department } from '../../types';
 import Modal from '../../components/common/Modal';
 
 const departmentValidationSchema = Yup.object({
@@ -126,7 +126,7 @@ const DepartmentsPage: React.FC = () => {
     }
   };
 
-  const filteredItems = departments.filter(
+  const filteredItems = (Array.isArray(departments) ? departments : []).filter(
     (item) =>
       item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.code.toLowerCase().includes(searchTerm.toLowerCase()) ||

@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { getDesignations, getRequests } from '../../store/slices/hrSlice';
 import { submitMakerRequest } from '../../services/hrService';
-import { Designation } from '../../types';
+import type { Designation } from '../../types';
 import Modal from '../../components/common/Modal';
 
 const designationValidationSchema = Yup.object({
@@ -127,7 +127,7 @@ const DesignationsPage: React.FC = () => {
     }
   };
 
-  const filteredItems = designations.filter(
+  const filteredItems = (Array.isArray(designations) ? designations : []).filter(
     (item) =>
       item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.code.toLowerCase().includes(searchTerm.toLowerCase()) ||

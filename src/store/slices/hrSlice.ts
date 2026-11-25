@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import {
+import type {
   DashboardSummary,
   Employee,
   EmployeeType,
@@ -116,27 +116,27 @@ const hrSlice = createSlice({
       .addCase(getDashboardSummary.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
 
       .addCase(getEmployees.pending, (state) => { state.loading = true; state.error = null; })
-      .addCase(getEmployees.fulfilled, (state, action) => { state.loading = false; state.employees = action.payload; })
+      .addCase(getEmployees.fulfilled, (state, action) => { state.loading = false; state.employees = Array.isArray(action.payload) ? action.payload : []; })
       .addCase(getEmployees.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
 
       .addCase(getEmployeeTypes.pending, (state) => { state.loading = true; state.error = null; })
-      .addCase(getEmployeeTypes.fulfilled, (state, action) => { state.loading = false; state.employeeTypes = action.payload; })
+      .addCase(getEmployeeTypes.fulfilled, (state, action) => { state.loading = false; state.employeeTypes = Array.isArray(action.payload) ? action.payload : []; })
       .addCase(getEmployeeTypes.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
 
       .addCase(getDepartments.pending, (state) => { state.loading = true; state.error = null; })
-      .addCase(getDepartments.fulfilled, (state, action) => { state.loading = false; state.departments = action.payload; })
+      .addCase(getDepartments.fulfilled, (state, action) => { state.loading = false; state.departments = Array.isArray(action.payload) ? action.payload : []; })
       .addCase(getDepartments.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
 
       .addCase(getDesignations.pending, (state) => { state.loading = true; state.error = null; })
-      .addCase(getDesignations.fulfilled, (state, action) => { state.loading = false; state.designations = action.payload; })
+      .addCase(getDesignations.fulfilled, (state, action) => { state.loading = false; state.designations = Array.isArray(action.payload) ? action.payload : []; })
       .addCase(getDesignations.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
 
       .addCase(getAttendance.pending, (state) => { state.loading = true; state.error = null; })
-      .addCase(getAttendance.fulfilled, (state, action) => { state.loading = false; state.attendance = action.payload; })
+      .addCase(getAttendance.fulfilled, (state, action) => { state.loading = false; state.attendance = Array.isArray(action.payload) ? action.payload : []; })
       .addCase(getAttendance.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
 
       .addCase(getRequests.pending, (state) => { state.loading = true; state.error = null; })
-      .addCase(getRequests.fulfilled, (state, action) => { state.loading = false; state.requests = action.payload; })
+      .addCase(getRequests.fulfilled, (state, action) => { state.loading = false; state.requests = Array.isArray(action.payload) ? action.payload : []; })
       .addCase(getRequests.rejected, (state, action) => { state.loading = false; state.error = action.payload as string; })
 
       .addCase(getAuditLogs.pending, (state) => { state.loading = true; state.error = null; })

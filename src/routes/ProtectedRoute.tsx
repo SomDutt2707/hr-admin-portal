@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAppSelector } from '../store/store';
-import { UserRole } from '../types';
+import type { UserRole } from '../types';
 
 interface ProtectedRouteProps {
   allowedRoles?: UserRole[];
