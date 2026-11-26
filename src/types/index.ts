@@ -85,6 +85,7 @@ export interface MakerCheckerRequest {
   targetId: string;
   makerName: string;
   createdAt: string;
+  reviewedAt?: string;
   status: RequestStatus;
   oldData: Record<string, any> | null;
   newData: Record<string, any> | null;

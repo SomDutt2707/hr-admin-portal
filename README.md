@@ -1,75 +1,39 @@
-# React + TypeScript + Vite
+# HR Admin Portal — Maker-Checker Workflow
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive Human Resource Master Data Management portal built with **React 18, TypeScript, Vite, Tailwind CSS, Redux Toolkit, Formik, Yup, and Axios**, implementing a complete **Maker-Checker approval workflow**, **3-tier Role-Based Access Control (RBAC)**, and **Audit Trail logging**.
 
-Currently, two official plugins are available:
+## Key Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **3-Role Access Control (`MAKER`, `CHECKER`, `VIEWER`):**
+  - **Maker (`maker1`):** Views Dashboard & Master Data modules, and submits `CREATE`, `UPDATE`, and `DELETE` change requests into the approval queue.
+  - **Checker (`checker1`):** Reviews pending requests in an old-vs-new diff modal, approves or rejects changes (with mandatory remarks on rejection), and commits approved changes to live master tables.
+  - **Viewer (`viewer1`):** Read-only access across Dashboard, all 5 Master Modules, and Audit History.
+- **5 HR Master Modules:** Employees (`/employees`), Employee Types (`/employee-types`), Departments (`/departments`), Designations (`/designations`), and Attendance (`/attendance`).
+- **Maker-Checker Queue (`/maker-checker`):** Filterable by status (`PENDING`, `APPROVED`, `REJECTED`, `ALL`) and searchable by Request ID, Module, or Maker name.
+- **Audit History (`/audit`):** Immutable log of every Checker decision with timestamps, remarks, Maker/Checker attribution, and action status.
+- **Hybrid Mock API & Local Persistence:** Integrates with Mockoon REST endpoints (`http://localhost:3001`) alongside `localStorage` state synchronization.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend:** React 18, TypeScript, Vite
+- **State Management:** Redux Toolkit (`authSlice`, `hrSlice`)
+- **Forms & Validation:** Formik + Yup
+- **Styling & Icons:** Tailwind CSS, Lucide React
+- **HTTP Client & Notifications:** Axios, React Toastify
+- **Mock Backend:** Mockoon (`http://localhost:3001`)
 
-## Expanding the ESLint configuration
+## Demo Login Credentials
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| Role | Username | Password | Permissions |
+| :--- | :--- | :--- | :--- |
+| **Maker** | `maker1` | `maker@123` | Submit Create / Update / Delete requests, track My Requests |
+| **Checker** | `checker1` | `checker@123` | Approve / Reject pending requests, view Audit History |
+| **Viewer** | `viewer1` | `viewer@123` | Read-only access to Dashboard, Master Data & Audit History |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Local Setup & Run Instructions
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+1. Clone the repository: `git clone https://github.com/SomDutt2707/hr-admin-portal.git && cd hr-admin-portal`
+2. Install dependencies: `npm install`
+3. Configure `.env`: `VITE_API_BASE_URL=http://localhost:3001`
+4. Start Mockoon on port `3001` (`http://localhost:3001`)
+5. Start the dev server: `npm run dev` (opens at `http://localhost:5173`)
