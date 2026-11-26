@@ -37,3 +37,14 @@ A responsive Human Resource Master Data Management portal built with **React 18,
 3. Configure `.env`: `VITE_API_BASE_URL=http://localhost:3001`
 4. Start Mockoon on port `3001` (`http://localhost:3001`)
 5. Start the dev server: `npm run dev` (opens at `http://localhost:5173`)
+
+## How to Start Mockoon & Set Its Port
+
+1. Open **Mockoon** desktop app.
+2. Set the environment port to **3001** (`http://localhost:3001`).
+3. Click **Start Server (Play)**.
+
+## Known Issues & Limitations
+
+- Restarting Mockoon resets in-memory routes; `localStorage` sync preserves state across refreshes.
+- Authentication uses mock token validation via Mockoon (`/auth/login`).
