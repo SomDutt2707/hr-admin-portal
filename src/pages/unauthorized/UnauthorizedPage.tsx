@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldAlert, ArrowLeft } from 'lucide-react';
+import { ShieldAlert, ArrowLeft } from '../../components/astryx';
 import { useAppSelector } from '../../store/store';
 
 const UnauthorizedPage: React.FC = () => {

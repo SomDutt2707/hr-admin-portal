@@ -6,7 +6,7 @@ import {
   XCircle,
   Clock,
   Search,
-} from 'lucide-react';
+} from '../../components/astryx';
 import { toast } from 'react-toastify';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { getRequests, getDashboardSummary } from '../../store/slices/hrSlice';

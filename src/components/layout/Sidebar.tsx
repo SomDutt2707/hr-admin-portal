@@ -11,7 +11,7 @@ import {
   History,
   X,
   ShieldCheck,
-} from 'lucide-react';
+} from '../astryx';
 import { useAppSelector } from '../../store/store';
 import type { UserRole } from '../../types';
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { History, Search, Eye } from 'lucide-react';
+import { History, Search, Eye } from '../../components/astryx';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { getRequests } from '../../store/slices/hrSlice';
 import type { MakerCheckerRequest } from '../../types';

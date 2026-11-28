@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { ShieldCheck, Lock, User as UserIcon, AlertCircle } from 'lucide-react';
+import { ShieldCheck, Lock, User as UserIcon, AlertCircle } from '../../components/astryx';
 import { toast } from 'react-toastify';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { loginThunk, clearAuthError } from '../../store/slices/authSlice';

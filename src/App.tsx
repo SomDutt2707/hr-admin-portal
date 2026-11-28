@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './routes/ProtectedRoute';
 import MainLayout from './components/layout/MainLayout';
@@ -12,8 +12,35 @@ import DesignationsPage from './pages/designations/DesignationsPage';
 import AttendancePage from './pages/attendance/AttendancePage';
 import MakerCheckerPage from './pages/makerChecker/MakerCheckerPage';
 import AuditHistoryPage from './pages/audit/AuditHistoryPage';
+import { useAppDispatch } from './store/store';
+import { getDashboardSummary, getEmployees, getRequests } from './store/slices/hrSlice';
 
 const App: React.FC = () => {
+  const dispatch = useAppDispatch();
+
+  useEffect(() => {
+    // Apply saved Light/Dark theme on initial load
+    if (localStorage.getItem('hr_portal_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+
+    // Real-time cross-window synchronization when Maker/Checker updates localStorage
+    const syncAcrossWindows = () => {
+      dispatch(getRequests());
+      dispatch(getEmployees());
+      dispatch(getDashboardSummary());
+    };
+
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key.startsWith('hr_portal_')) {
+        syncAcrossWindows();
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [dispatch]);
+
   return (
     <BrowserRouter>
       <Routes>
