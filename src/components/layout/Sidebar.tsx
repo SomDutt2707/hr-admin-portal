@@ -78,7 +78,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
       label: 'Audit History',
       path: '/audit',
       icon: <History className="w-5 h-5" />,
-      roles: ['CHECKER', 'VIEWER'],
+      roles: ['MAKER', 'CHECKER', 'VIEWER'],
     },
   ];
 

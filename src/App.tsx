@@ -60,7 +60,7 @@ const App: React.FC = () => {
               <Route path="/maker-checker" element={<MakerCheckerPage />} />
             </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['CHECKER', 'VIEWER']} />}>
+            <Route element={<ProtectedRoute allowedRoles={['MAKER', 'CHECKER', 'VIEWER']} />}>
               <Route path="/audit" element={<AuditHistoryPage />} />
             </Route>
           </Route>
