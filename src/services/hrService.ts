@@ -178,8 +178,12 @@ export const fetchDashboardSummary = async (): Promise<DashboardSummary> => {
 };
 
 export const fetchModuleRecords = async <T>(endpoint: string): Promise<T[]> => {
+  const key = MODULE_STORAGE_KEYS[endpoint];
+  const existing = key ? localStorage.getItem(key) : null;
   const res = await api.get<T[]>(endpoint).catch(() => null);
-  if (res && Array.isArray(res.data) && res.data.length > 0) {
+
+  // Only seed from Mockoon if localStorage has never been initialized yet
+  if (!existing && res && Array.isArray(res.data) && res.data.length > 0) {
     saveStoredModuleList(endpoint, res.data);
     return res.data;
   }

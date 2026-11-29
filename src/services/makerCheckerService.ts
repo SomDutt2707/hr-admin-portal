@@ -8,6 +8,7 @@ import {
 } from './hrService';
 
 const AUDIT_STORAGE_KEY = 'hr_portal_audit';
+const REQUESTS_STORAGE_KEY = 'hr_portal_requests';
 
 const MODULE_ENDPOINTS: Record<ModuleName, string> = {
   Employees: '/employees',
@@ -29,8 +30,11 @@ const getStoredAudit = (): AuditRecord[] => {
 };
 
 export const fetchAllRequests = async (): Promise<MakerCheckerRequest[]> => {
+  const existing = localStorage.getItem(REQUESTS_STORAGE_KEY);
   const res = await api.get('/activities').catch(() => null);
-  if (res && Array.isArray(res.data) && res.data.length > 0) {
+
+  // Only seed from Mockoon if localStorage has never been initialized yet
+  if (!existing && res && Array.isArray(res.data) && res.data.length > 0) {
     saveStoredRequests(res.data);
     return res.data;
   }
@@ -129,14 +133,13 @@ export const reviewMakerRequest = async (
 };
 
 export const fetchAuditHistory = async (): Promise<AuditRecord[]> => {
+  const existing = localStorage.getItem(AUDIT_STORAGE_KEY);
   const res = await api.get('/audit').catch(() => null);
   const local = getStoredAudit();
-  if (res && Array.isArray(res.data) && res.data.length > 0) {
-    const merged = [...local];
-    for (const item of res.data) {
-      if (!merged.some((m) => m.id === item.id)) merged.push(item);
-    }
-    return merged;
+
+  if (!existing && res && Array.isArray(res.data) && res.data.length > 0) {
+    localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(res.data));
+    return res.data;
   }
   return local;
 };
