@@ -98,64 +98,14 @@ export const saveStoredModuleList = (endpoint: string, list: any[]) => {
   }
 };
 
-const DEFAULT_REQUESTS: MakerCheckerRequest[] = [
-  {
-    id: 'REQ-1001',
-    module: 'Employees',
-    action: 'CREATE',
-    targetId: 'EMP-105',
-    makerName: 'Rahul Sharma (Maker)',
-    createdAt: '2026-11-21T10:30:00Z',
-    status: 'PENDING',
-    oldData: null,
-    newData: {
-      id: 'EMP-105',
-      employeeId: 'EMP-105',
-      fullName: 'Karan Nair',
-      email: 'karan.nair@company.com',
-      department: 'Engineering',
-      designation: 'Senior Developer',
-      employeeType: 'Full-Time',
-      salary: 80000,
-      status: 'Active',
-    },
-  },
-  {
-    id: 'REQ-1002',
-    module: 'Departments',
-    action: 'UPDATE',
-    targetId: 'DEPT-01',
-    makerName: 'Rahul Sharma (Maker)',
-    createdAt: '2026-11-21T11:15:00Z',
-    status: 'PENDING',
-    oldData: {
-      id: 'DEPT-01',
-      code: 'DEPT-01',
-      name: 'Engineering',
-      headOfDepartment: 'Vikram Malhotra',
-      budget: 500000,
-    },
-    newData: {
-      id: 'DEPT-01',
-      code: 'DEPT-01',
-      name: 'Engineering',
-      headOfDepartment: 'Vikram Malhotra',
-      budget: 650000,
-    },
-  },
-];
-
 export const getStoredRequests = (): MakerCheckerRequest[] => {
   const raw = localStorage.getItem(REQUESTS_STORAGE_KEY);
-  if (!raw) {
-    localStorage.setItem(REQUESTS_STORAGE_KEY, JSON.stringify(DEFAULT_REQUESTS));
-    return DEFAULT_REQUESTS;
-  }
+  if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : DEFAULT_REQUESTS;
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
-    return DEFAULT_REQUESTS;
+    return [];
   }
 };
 
@@ -163,11 +113,29 @@ export const saveStoredRequests = (list: MakerCheckerRequest[]) => {
   localStorage.setItem(REQUESTS_STORAGE_KEY, JSON.stringify(list));
 };
 
+export const fetchModuleRecords = async <T>(endpoint: string): Promise<T[]> => {
+  try {
+    const res = await api.get<T[]>(endpoint);
+    if (Array.isArray(res.data)) {
+      saveStoredModuleList(endpoint, res.data);
+      return res.data;
+    }
+  } catch {
+    // Fallback to localStorage only if Mockoon server is offline
+  }
+  return getStoredModuleList<T>(endpoint);
+};
+
 export const fetchDashboardSummary = async (): Promise<DashboardSummary> => {
-  const employees = await fetchModuleRecords('/employees');
-  const departments = await fetchModuleRecords('/departments');
-  const designations = await fetchModuleRecords('/designations');
-  const requests = getStoredRequests();
+  const [employees, departments, designations, actRes] = await Promise.all([
+    fetchModuleRecords('/employees'),
+    fetchModuleRecords('/departments'),
+    fetchModuleRecords('/designations'),
+    api.get<MakerCheckerRequest[]>('/activities').catch(() => null),
+  ]);
+
+  const requests =
+    actRes && Array.isArray(actRes.data) ? actRes.data : getStoredRequests();
 
   return {
     totalEmployees: employees.length,
@@ -175,19 +143,6 @@ export const fetchDashboardSummary = async (): Promise<DashboardSummary> => {
     totalDesignations: designations.length,
     pendingRequests: requests.filter((item) => item.status === 'PENDING').length,
   };
-};
-
-export const fetchModuleRecords = async <T>(endpoint: string): Promise<T[]> => {
-  const key = MODULE_STORAGE_KEYS[endpoint];
-  const existing = key ? localStorage.getItem(key) : null;
-  const res = await api.get<T[]>(endpoint).catch(() => null);
-
-  // Only seed from Mockoon if localStorage has never been initialized yet
-  if (!existing && res && Array.isArray(res.data) && res.data.length > 0) {
-    saveStoredModuleList(endpoint, res.data);
-    return res.data;
-  }
-  return getStoredModuleList<T>(endpoint);
 };
 
 export const submitMakerRequest = async (params: {

@@ -8,7 +8,6 @@ import {
 } from './hrService';
 
 const AUDIT_STORAGE_KEY = 'hr_portal_audit';
-const REQUESTS_STORAGE_KEY = 'hr_portal_requests';
 
 const MODULE_ENDPOINTS: Record<ModuleName, string> = {
   Employees: '/employees',
@@ -30,22 +29,27 @@ const getStoredAudit = (): AuditRecord[] => {
 };
 
 export const fetchAllRequests = async (): Promise<MakerCheckerRequest[]> => {
-  const existing = localStorage.getItem(REQUESTS_STORAGE_KEY);
-  const res = await api.get('/activities').catch(() => null);
-
-  // Only seed from Mockoon if localStorage has never been initialized yet
-  if (!existing && res && Array.isArray(res.data) && res.data.length > 0) {
-    saveStoredRequests(res.data);
-    return res.data;
+  try {
+    const res = await api.get<MakerCheckerRequest[]>('/activities');
+    if (Array.isArray(res.data)) {
+      saveStoredRequests(res.data);
+      return res.data;
+    }
+  } catch {
+    // Fallback when Mockoon is offline
   }
   return getStoredRequests();
 };
 
 export const fetchRequestById = async (id: string): Promise<MakerCheckerRequest> => {
-  const found = getStoredRequests().find((r) => r.id === id);
-  if (found) return found;
-  const response = await api.get<MakerCheckerRequest>(`/activities/${id}`);
-  return response.data;
+  try {
+    const response = await api.get<MakerCheckerRequest>(`/activities/${id}`);
+    return response.data;
+  } catch {
+    const found = getStoredRequests().find((r) => r.id === id);
+    if (found) return found;
+    throw new Error('Request not found');
+  }
 };
 
 export const processCheckerDecision = async (params: {
@@ -58,8 +62,6 @@ export const processCheckerDecision = async (params: {
   const actionDate = new Date().toISOString();
 
   if (decision === 'APPROVED') {
-    await api.post(`/activities/${request.id}/approve`, { checkerName, remarks }).catch(() => null);
-
     const endpoint = MODULE_ENDPOINTS[request.module];
     const currentList = getStoredModuleList(endpoint);
 
@@ -77,8 +79,6 @@ export const processCheckerDecision = async (params: {
       const filtered = currentList.filter((item: any) => item.id !== request.targetId);
       saveStoredModuleList(endpoint, filtered);
     }
-  } else {
-    await api.post(`/activities/${request.id}/reject`, { checkerName, remarks }).catch(() => null);
   }
 
   const updatedRequest: MakerCheckerRequest = {
@@ -133,13 +133,14 @@ export const reviewMakerRequest = async (
 };
 
 export const fetchAuditHistory = async (): Promise<AuditRecord[]> => {
-  const existing = localStorage.getItem(AUDIT_STORAGE_KEY);
-  const res = await api.get('/audit').catch(() => null);
-  const local = getStoredAudit();
-
-  if (!existing && res && Array.isArray(res.data) && res.data.length > 0) {
-    localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(res.data));
-    return res.data;
+  try {
+    const res = await api.get<AuditRecord[]>('/audit');
+    if (Array.isArray(res.data)) {
+      localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(res.data));
+      return res.data;
+    }
+  } catch {
+    // Fallback when Mockoon is offline
   }
-  return local;
+  return getStoredAudit();
 };

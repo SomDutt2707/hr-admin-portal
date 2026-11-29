@@ -13,32 +13,39 @@ import AttendancePage from './pages/attendance/AttendancePage';
 import MakerCheckerPage from './pages/makerChecker/MakerCheckerPage';
 import AuditHistoryPage from './pages/audit/AuditHistoryPage';
 import { useAppDispatch } from './store/store';
-import { getDashboardSummary, getEmployees, getRequests } from './store/slices/hrSlice';
+import { getAuditLogs, getDashboardSummary, getEmployees, getRequests } from './store/slices/hrSlice';
 
 const App: React.FC = () => {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    // Apply saved Light/Dark theme on initial load
     if (localStorage.getItem('hr_portal_theme') === 'dark') {
       document.documentElement.classList.add('dark');
     }
 
-    // Real-time cross-window synchronization when Maker/Checker updates localStorage
-    const syncAcrossWindows = () => {
+    const syncFromServer = () => {
       dispatch(getRequests());
       dispatch(getEmployees());
       dispatch(getDashboardSummary());
+      dispatch(getAuditLogs());
     };
 
     const handleStorage = (e: StorageEvent) => {
       if (!e.key || e.key.startsWith('hr_portal_')) {
-        syncAcrossWindows();
+        syncFromServer();
       }
     };
 
+    const handleFocus = () => {
+      syncFromServer();
+    };
+
     window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, [dispatch]);
 
   return (
