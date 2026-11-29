@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Users,
@@ -9,8 +9,6 @@ import {
   CheckCircle2,
   Eye,
   FilePlus2,
-  AstryxBanner,
-  AstryxCalendar,
   AstryxAvatar,
 } from '../../components/astryx';
 import { useAppDispatch, useAppSelector } from '../../store/store';
@@ -21,9 +19,6 @@ const DashboardPage: React.FC = () => {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
   const { summary, requests, loading } = useAppSelector((state) => state.hr);
-  const [selectedDate, setSelectedDate] = useState<string>(
-    new Date().toISOString().split('T')[0]
-  );
 
   useEffect(() => {
     dispatch(getDashboardSummary());
@@ -65,24 +60,13 @@ const DashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <AstryxBanner
-        badge={`${user?.role || 'USER'} WORKSPACE`}
-        title={`Welcome back, ${user?.name || 'Admin'}`}
-        subtitle={
-          user?.role === 'MAKER'
-            ? 'Submit Create, Update, or Delete requests across HR master modules. Every change is queued for Checker verification.'
-            : 'Review pending Maker submissions, verify field-level changes, and maintain compliant audit trails.'
-        }
-        variant={user?.role === 'CHECKER' ? 'success' : 'info'}
-      />
-
       <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
           <AstryxAvatar name={user?.name} role={user?.role} size="lg" />
           <div>
             <h2 className="text-base font-bold text-slate-900">{user?.name}</h2>
             <p className="text-xs text-slate-500">
-              Active Role: <span className="font-semibold text-indigo-600">{user?.role}</span> • Selected Date: {selectedDate}
+              Active Role: <span className="font-semibold text-indigo-600">{user?.role}</span>
             </p>
           </div>
         </div>
@@ -143,60 +127,54 @@ const DashboardPage: React.FC = () => {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-            <h3 className="text-sm sm:text-base font-bold text-slate-800">
-              Recent Maker–Checker Activity
-            </h3>
-            <Link
-              to="/maker-checker"
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
-            >
-              View All <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                  <th className="py-3 px-4 font-semibold">Request ID</th>
-                  <th className="py-3 px-4 font-semibold">Module</th>
-                  <th className="py-3 px-4 font-semibold">Action</th>
-                  <th className="py-3 px-4 font-semibold">Maker</th>
-                  <th className="py-3 px-4 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {recentRequests.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="py-6 text-center text-slate-400">
-                      No Maker–Checker requests recorded yet.
-                    </td>
-                  </tr>
-                ) : (
-                  recentRequests.map((req) => (
-                    <tr key={req.id} className="hover:bg-slate-50">
-                      <td className="py-3 px-4 font-mono text-xs font-semibold text-indigo-600">
-                        {req.id}
-                      </td>
-                      <td className="py-3 px-4 font-medium text-slate-800">{req.module}</td>
-                      <td className="py-3 px-4 text-slate-600">{req.action}</td>
-                      <td className="py-3 px-4 text-slate-600">{req.makerName}</td>
-                      <td className="py-3 px-4">
-                        <StatusBadge status={req.status} />
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <h3 className="text-sm sm:text-base font-bold text-slate-800">
+            Recent Maker–Checker Activity
+          </h3>
+          <Link
+            to="/maker-checker"
+            className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+          >
+            View All <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
-        <div>
-          <AstryxCalendar selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <th className="py-3 px-4 font-semibold">Request ID</th>
+                <th className="py-3 px-4 font-semibold">Module</th>
+                <th className="py-3 px-4 font-semibold">Action</th>
+                <th className="py-3 px-4 font-semibold">Maker</th>
+                <th className="py-3 px-4 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {recentRequests.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-6 text-center text-slate-400">
+                    No Maker–Checker requests recorded yet.
+                  </td>
+                </tr>
+              ) : (
+                recentRequests.map((req) => (
+                  <tr key={req.id} className="hover:bg-slate-50">
+                    <td className="py-3 px-4 font-mono text-xs font-semibold text-indigo-600">
+                      {req.id}
+                    </td>
+                    <td className="py-3 px-4 font-medium text-slate-800">{req.module}</td>
+                    <td className="py-3 px-4 text-slate-600">{req.action}</td>
+                    <td className="py-3 px-4 text-slate-600">{req.makerName}</td>
+                    <td className="py-3 px-4">
+                      <StatusBadge status={req.status} />
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
