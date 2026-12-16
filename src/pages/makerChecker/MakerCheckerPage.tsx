@@ -6,10 +6,11 @@ import {
   XCircle,
   Clock,
   Search,
+  AstryxPagination,
 } from '../../components/astryx';
 import { toast } from 'react-toastify';
 import { useAppDispatch, useAppSelector } from '../../store/store';
-import { getRequests, getDashboardSummary } from '../../store/slices/hrSlice';
+import { getRequests, getDashboardSummary, getEmployees, getEmployeeTypes, getDepartments, getDesignations, getAttendance } from '../../store/slices/hrSlice';
 import { reviewMakerRequest } from '../../services/makerCheckerService';
 import type { MakerCheckerRequest } from '../../types';
 import Modal from '../../components/common/Modal';
@@ -24,6 +25,9 @@ const MakerCheckerPage: React.FC = () => {
 
   const [statusTab, setStatusTab] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('PENDING');
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+
   const [selectedRequest, setSelectedRequest] = useState<MakerCheckerRequest | null>(null);
   const [remarks, setRemarks] = useState('');
   const [processing, setProcessing] = useState(false);
@@ -31,6 +35,10 @@ const MakerCheckerPage: React.FC = () => {
   useEffect(() => {
     dispatch(getRequests());
   }, [dispatch]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusTab, searchTerm]);
 
   const handleOpenReview = (req: MakerCheckerRequest) => {
     setSelectedRequest(req);
@@ -59,6 +67,11 @@ const MakerCheckerPage: React.FC = () => {
       );
       dispatch(getRequests());
       dispatch(getDashboardSummary());
+      dispatch(getEmployees({ page: 1, limit: 5 }));
+      dispatch(getEmployeeTypes({ page: 1, limit: 5 }));
+      dispatch(getDepartments({ page: 1, limit: 5 }));
+      dispatch(getDesignations({ page: 1, limit: 5 }));
+      dispatch(getAttendance({ page: 1, limit: 5 }));
       setSelectedRequest(null);
       setRemarks('');
     } catch {
@@ -78,6 +91,11 @@ const MakerCheckerPage: React.FC = () => {
         req.makerName.toLowerCase().includes(searchTerm.toLowerCase());
       return matchesTab && matchesSearch;
     });
+
+  const paginatedRequests = filteredRequests.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
 
   const pendingCount = (Array.isArray(requests) ? requests : []).filter((r) => r.status === 'PENDING').length;
 
@@ -157,14 +175,14 @@ const MakerCheckerPage: React.FC = () => {
                     Loading Maker–Checker requests...
                   </td>
                 </tr>
-              ) : filteredRequests.length === 0 ? (
+              ) : paginatedRequests.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-slate-400">
                     No requests found under "{statusTab}" filter.
                   </td>
                 </tr>
               ) : (
-                filteredRequests.map((req) => (
+                paginatedRequests.map((req) => (
                   <tr key={req.id} className="hover:bg-slate-50">
                     <td className="py-3 px-4 font-semibold text-slate-800">{req.id}</td>
                     <td className="py-3 px-4 font-medium text-slate-700">{req.module}</td>
@@ -194,6 +212,13 @@ const MakerCheckerPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        <AstryxPagination
+          currentPage={currentPage}
+          totalItems={filteredRequests.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+        />
       </div>
 
       <Modal

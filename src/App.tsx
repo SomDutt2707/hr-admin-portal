@@ -12,41 +12,13 @@ import DesignationsPage from './pages/designations/DesignationsPage';
 import AttendancePage from './pages/attendance/AttendancePage';
 import MakerCheckerPage from './pages/makerChecker/MakerCheckerPage';
 import AuditHistoryPage from './pages/audit/AuditHistoryPage';
-import { useAppDispatch } from './store/store';
-import { getAuditLogs, getDashboardSummary, getEmployees, getRequests } from './store/slices/hrSlice';
 
 const App: React.FC = () => {
-  const dispatch = useAppDispatch();
-
   useEffect(() => {
     if (localStorage.getItem('hr_portal_theme') === 'dark') {
       document.documentElement.classList.add('dark');
     }
-
-    const syncFromServer = () => {
-      dispatch(getRequests());
-      dispatch(getEmployees());
-      dispatch(getDashboardSummary());
-      dispatch(getAuditLogs());
-    };
-
-    const handleStorage = (e: StorageEvent) => {
-      if (!e.key || e.key.startsWith('hr_portal_')) {
-        syncFromServer();
-      }
-    };
-
-    const handleFocus = () => {
-      syncFromServer();
-    };
-
-    window.addEventListener('storage', handleStorage);
-    window.addEventListener('focus', handleFocus);
-    return () => {
-      window.removeEventListener('storage', handleStorage);
-      window.removeEventListener('focus', handleFocus);
-    };
-  }, [dispatch]);
+  }, []);
 
   return (
     <BrowserRouter>

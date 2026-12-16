@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { Plus, Pencil, Trash2, Search, CalendarCheck } from '../../components/astryx';
+import { Plus, Pencil, Trash2, Search, CalendarCheck, AstryxPagination } from '../../components/astryx';
 import { toast } from 'react-toastify';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { getAttendance, getRequests } from '../../store/slices/hrSlice';
@@ -24,20 +24,28 @@ const attendanceValidationSchema = Yup.object({
 const AttendancePage: React.FC = () => {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
-  const { attendance, loading } = useAppSelector((state) => state.hr);
+  const { attendance, attendancePagination, loading } = useAppSelector((state) => state.hr);
 
   const isMaker = user?.role === 'MAKER';
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'Present' | 'Absent' | 'Half-Day'>('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Attendance | null>(null);
   const [deletingItem, setDeletingItem] = useState<Attendance | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    dispatch(getAttendance());
-  }, [dispatch]);
+    dispatch(getAttendance({ page: currentPage, limit: pageSize, search: searchTerm }));
+  }, [dispatch, currentPage, pageSize, searchTerm]);
+
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
+  };
 
   const formik = useFormik({
     enableReinitialize: true,
@@ -129,14 +137,9 @@ const AttendancePage: React.FC = () => {
     }
   };
 
-  const filteredItems = (Array.isArray(attendance) ? attendance : []).filter((item) => {
-    const matchesSearch =
-      item.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.date.includes(searchTerm);
-    const matchesStatus = statusFilter === 'ALL' || item.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const items = (Array.isArray(attendance) ? attendance : []).filter(
+    (item) => statusFilter === 'ALL' || item.status === statusFilter
+  );
 
   return (
     <div className="space-y-5">
@@ -172,7 +175,7 @@ const AttendancePage: React.FC = () => {
             type="text"
             placeholder="Search by employee name, ID, or date (YYYY-MM-DD)..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500"
           />
         </div>
@@ -211,14 +214,14 @@ const AttendancePage: React.FC = () => {
                     Loading attendance logs...
                   </td>
                 </tr>
-              ) : filteredItems.length === 0 ? (
+              ) : items.length === 0 ? (
                 <tr>
                   <td colSpan={isMaker ? 7 : 6} className="py-8 text-center text-slate-400">
                     No attendance records found.
                   </td>
                 </tr>
               ) : (
-                filteredItems.map((item) => (
+                items.map((item) => (
                   <tr key={item.id} className="hover:bg-slate-50">
                     <td className="py-3 px-4 font-semibold text-slate-800">{item.employeeId}</td>
                     <td className="py-3 px-4 font-medium text-slate-800">{item.employeeName}</td>
@@ -254,6 +257,13 @@ const AttendancePage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        <AstryxPagination
+          currentPage={currentPage}
+          totalItems={attendancePagination.total}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+        />
       </div>
 
       <Modal

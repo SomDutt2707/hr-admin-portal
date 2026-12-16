@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { Plus, Pencil, Trash2, Search, Briefcase } from '../../components/astryx';
+import { Plus, Pencil, Trash2, Search, Briefcase, AstryxPagination } from '../../components/astryx';
 import { toast } from 'react-toastify';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { getDesignations, getRequests } from '../../store/slices/hrSlice';
@@ -23,19 +23,27 @@ const designationValidationSchema = Yup.object({
 const DesignationsPage: React.FC = () => {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
-  const { designations, loading } = useAppSelector((state) => state.hr);
+  const { designations, designationsPagination, loading } = useAppSelector((state) => state.hr);
 
   const isMaker = user?.role === 'MAKER';
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Designation | null>(null);
   const [deletingItem, setDeletingItem] = useState<Designation | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    dispatch(getDesignations());
-  }, [dispatch]);
+    dispatch(getDesignations({ page: currentPage, limit: pageSize, search: searchTerm }));
+  }, [dispatch, currentPage, pageSize, searchTerm]);
+
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
+  };
 
   const formik = useFormik({
     enableReinitialize: true,
@@ -127,12 +135,7 @@ const DesignationsPage: React.FC = () => {
     }
   };
 
-  const filteredItems = (Array.isArray(designations) ? designations : []).filter(
-    (item) =>
-      item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.department.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const items = Array.isArray(designations) ? designations : [];
 
   return (
     <div className="space-y-5">
@@ -168,7 +171,7 @@ const DesignationsPage: React.FC = () => {
             type="text"
             placeholder="Search by code, job title, or department..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500"
           />
         </div>
@@ -193,14 +196,14 @@ const DesignationsPage: React.FC = () => {
                     Loading designations...
                   </td>
                 </tr>
-              ) : filteredItems.length === 0 ? (
+              ) : items.length === 0 ? (
                 <tr>
                   <td colSpan={isMaker ? 5 : 4} className="py-8 text-center text-slate-400">
                     No designations found.
                   </td>
                 </tr>
               ) : (
-                filteredItems.map((item) => (
+                items.map((item) => (
                   <tr key={item.id} className="hover:bg-slate-50">
                     <td className="py-3 px-4 font-semibold text-slate-800">{item.code}</td>
                     <td className="py-3 px-4 font-medium text-slate-800">{item.title}</td>
@@ -236,6 +239,13 @@ const DesignationsPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        <AstryxPagination
+          currentPage={currentPage}
+          totalItems={designationsPagination.total}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+        />
       </div>
 
       <Modal

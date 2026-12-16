@@ -15,7 +15,7 @@ const STRICT_EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const EmployeesPage: React.FC = () => {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
-  const { employees, loading } = useAppSelector((state) => state.hr);
+  const { employees, employeesPagination, loading } = useAppSelector((state) => state.hr);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'Active' | 'Inactive'>('ALL');
@@ -30,8 +30,8 @@ const EmployeesPage: React.FC = () => {
   const isMaker = user?.role === 'MAKER';
 
   useEffect(() => {
-    dispatch(getEmployees());
-  }, [dispatch]);
+    dispatch(getEmployees({ page: currentPage, limit: pageSize, search: searchTerm }));
+  }, [dispatch, currentPage, pageSize, searchTerm]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -165,21 +165,9 @@ const EmployeesPage: React.FC = () => {
     }
   };
 
-  const filteredEmployees = employees.filter((emp) => {
-    const q = searchTerm.toLowerCase();
-    const matchesSearch =
-      emp.fullName.toLowerCase().includes(q) ||
-      emp.employeeId.toLowerCase().includes(q) ||
-      emp.email.toLowerCase().includes(q) ||
-      emp.department.toLowerCase().includes(q);
-    const matchesStatus = statusFilter === 'ALL' || emp.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
-
-  const paginatedEmployees = filteredEmployees.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  );
+  const paginatedEmployees = statusFilter === "ALL"
+    ? employees
+    : employees.filter((emp) => emp.status === statusFilter);
 
   return (
     <div className="space-y-5">
@@ -304,7 +292,7 @@ const EmployeesPage: React.FC = () => {
 
         <AstryxPagination
           currentPage={currentPage}
-          totalItems={filteredEmployees.length}
+          totalItems={statusFilter === "ALL" ? employeesPagination.total : paginatedEmployees.length}
           pageSize={pageSize}
           onPageChange={setCurrentPage}
         />

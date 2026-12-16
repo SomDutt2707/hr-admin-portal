@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { History, Search, Eye } from '../../components/astryx';
+import { History, Search, Eye, AstryxPagination } from '../../components/astryx';
 import { useAppDispatch, useAppSelector } from '../../store/store';
 import { getRequests } from '../../store/slices/hrSlice';
 import type { MakerCheckerRequest } from '../../types';
@@ -13,11 +13,18 @@ const AuditHistoryPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [moduleFilter, setModuleFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+
   const [inspectLog, setInspectLog] = useState<MakerCheckerRequest | null>(null);
 
   useEffect(() => {
     dispatch(getRequests());
   }, [dispatch]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, moduleFilter, statusFilter]);
 
   const filteredLogs = (Array.isArray(requests) ? [...requests] : [])
     .reverse()
@@ -31,6 +38,11 @@ const AuditHistoryPage: React.FC = () => {
         (log.remarks || '').toLowerCase().includes(searchTerm.toLowerCase());
       return matchesModule && matchesStatus && matchesSearch;
     });
+
+  const paginatedLogs = filteredLogs.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
 
   return (
     <div className="space-y-5">
@@ -113,14 +125,14 @@ const AuditHistoryPage: React.FC = () => {
                     Loading audit trail...
                   </td>
                 </tr>
-              ) : filteredLogs.length === 0 ? (
+              ) : paginatedLogs.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-8 text-center text-slate-400">
                     No audit logs match your filters.
                   </td>
                 </tr>
               ) : (
-                filteredLogs.map((log) => (
+                paginatedLogs.map((log) => (
                   <tr key={log.id} className="hover:bg-slate-50">
                     <td className="py-3 px-4 font-semibold text-slate-800">{log.id}</td>
                     <td className="py-3 px-4 font-medium text-slate-700">{log.module}</td>
@@ -151,6 +163,13 @@ const AuditHistoryPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        <AstryxPagination
+          currentPage={currentPage}
+          totalItems={filteredLogs.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+        />
       </div>
 
       <Modal
