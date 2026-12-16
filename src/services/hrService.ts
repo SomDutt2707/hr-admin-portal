@@ -1,4 +1,4 @@
-import api from './api';
+import { graphqlRequest } from './api';
 import type {
   DashboardSummary,
   ModuleName,
@@ -6,142 +6,89 @@ import type {
   MakerCheckerRequest,
 } from '../types';
 
-const REQUESTS_STORAGE_KEY = 'hr_portal_requests';
+export interface PaginationQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+}
 
-const MODULE_STORAGE_KEYS: Record<string, string> = {
-  '/employees': 'hr_portal_employees',
-  '/employee-types': 'hr_portal_employee_types',
-  '/departments': 'hr_portal_departments',
-  '/designations': 'hr_portal_designations',
-  '/attendance': 'hr_portal_attendance',
-};
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
 
-const DEFAULT_MODULE_DATA: Record<string, any[]> = {
-  '/employees': [
-    {
-      id: 'EMP-101',
-      employeeId: 'EMP-101',
-      fullName: 'Aarav Sharma',
-      email: 'aarav.sharma@company.com',
-      department: 'Engineering',
-      designation: 'Senior Software Engineer',
-      employeeType: 'Full-Time',
-      salary: 95000,
-      status: 'Active',
-    },
-    {
-      id: 'EMP-102',
-      employeeId: 'EMP-102',
-      fullName: 'Priya Verma',
-      email: 'priya.verma@company.com',
-      department: 'Human Resources',
-      designation: 'HR Manager',
-      employeeType: 'Full-Time',
-      salary: 78000,
-      status: 'Active',
-    },
-    {
-      id: 'EMP-103',
-      employeeId: 'EMP-103',
-      fullName: 'Rohan Mehta',
-      email: 'rohan.mehta@company.com',
-      department: 'Finance',
-      designation: 'Financial Analyst',
-      employeeType: 'Contract',
-      salary: 65000,
-      status: 'Active',
-    },
-  ],
-  '/employee-types': [
-    { id: 'ET-01', code: 'FT-01', name: 'Full-Time', description: 'Permanent full-time payroll staff', status: 'Active' },
-    { id: 'ET-02', code: 'CT-02', name: 'Contract', description: 'Fixed-term contractual consultants', status: 'Active' },
-    { id: 'ET-03', code: 'IN-03', name: 'Intern', description: 'Trainee and graduate interns', status: 'Active' },
-  ],
-  '/departments': [
-    { id: 'DEPT-01', code: 'DEPT-01', name: 'Engineering', headOfDepartment: 'Vikram Malhotra', budget: 500000 },
-    { id: 'DEPT-02', code: 'DEPT-02', name: 'Human Resources', headOfDepartment: 'Priya Verma', budget: 200000 },
-    { id: 'DEPT-03', code: 'DEPT-03', name: 'Finance', headOfDepartment: 'Neha Kapoor', budget: 300000 },
-  ],
-  '/designations': [
-    { id: 'DES-01', code: 'DES-01', title: 'Senior Software Engineer', department: 'Engineering', level: 'L4' },
-    { id: 'DES-02', code: 'DES-02', title: 'HR Manager', department: 'Human Resources', level: 'M1' },
-    { id: 'DES-03', code: 'DES-03', title: 'Financial Analyst', department: 'Finance', level: 'L3' },
-  ],
-  '/attendance': [
-    { id: 'ATT-01', employeeId: 'EMP-101', employeeName: 'Aarav Sharma', date: '2026-11-25', checkIn: '09:15', checkOut: '18:10', status: 'Present' },
-    { id: 'ATT-02', employeeId: 'EMP-102', employeeName: 'Priya Verma', date: '2026-11-25', checkIn: '09:30', checkOut: '18:30', status: 'Present' },
-    { id: 'ATT-03', employeeId: 'EMP-103', employeeName: 'Rohan Mehta', date: '2026-11-25', checkIn: '-', checkOut: '-', status: 'Leave' },
-  ],
-};
+export const fetchModuleRecords = async <T>(
+  endpoint: string,
+  query?: PaginationQuery
+): Promise<PaginatedResponse<T>> => {
+  const page = query?.page ?? 1;
+  const limit = query?.limit ?? 5;
+  const search = query?.search?.trim() || '';
 
-export const getStoredModuleList = <T = any>(endpoint: string): T[] => {
-  const key = MODULE_STORAGE_KEYS[endpoint];
-  if (!key) return [];
-  const raw = localStorage.getItem(key);
-  if (!raw) {
-    const seed = DEFAULT_MODULE_DATA[endpoint] || [];
-    localStorage.setItem(key, JSON.stringify(seed));
-    return seed as T[];
+  let gqlQuery = '';
+  let rootKey = '';
+
+  switch (endpoint) {
+    case '/employees':
+      rootKey = 'employees';
+      gqlQuery = `query($search: String) { employees(search: $search) { id employeeId fullName email department designation employeeType salary status } }`;
+      break;
+    case '/departments':
+      rootKey = 'departments';
+      gqlQuery = `query($search: String) { departments(search: $search) { id code name headOfDepartment budget } }`;
+      break;
+    case '/designations':
+      rootKey = 'designations';
+      gqlQuery = `query($search: String) { designations(search: $search) { id code title department level } }`;
+      break;
+    case '/employee-types':
+      rootKey = 'employeeTypes';
+      gqlQuery = `query($search: String) { employeeTypes(search: $search) { id code name description workingHours } }`;
+      break;
+    case '/attendance':
+      rootKey = 'attendance';
+      gqlQuery = `query($search: String) { attendance(search: $search) { id employeeId employeeName date checkIn checkOut status } }`;
+      break;
+    default:
+      return { items: [], total: 0, page, limit };
   }
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : (DEFAULT_MODULE_DATA[endpoint] || []);
-  } catch {
-    return (DEFAULT_MODULE_DATA[endpoint] || []) as T[];
-  }
-};
 
-export const saveStoredModuleList = (endpoint: string, list: any[]) => {
-  const key = MODULE_STORAGE_KEYS[endpoint];
-  if (key) {
-    localStorage.setItem(key, JSON.stringify(list));
-  }
-};
+  const data = await graphqlRequest<Record<string, T[]>>(gqlQuery, { search });
+  const allItems = Array.isArray(data[rootKey]) ? data[rootKey] : [];
+  const total = allItems.length;
+  const start = (page - 1) * limit;
+  const items = allItems.slice(start, start + limit);
 
-export const getStoredRequests = (): MakerCheckerRequest[] => {
-  const raw = localStorage.getItem(REQUESTS_STORAGE_KEY);
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-};
-
-export const saveStoredRequests = (list: MakerCheckerRequest[]) => {
-  localStorage.setItem(REQUESTS_STORAGE_KEY, JSON.stringify(list));
-};
-
-export const fetchModuleRecords = async <T>(endpoint: string): Promise<T[]> => {
-  try {
-    const res = await api.get<T[]>(endpoint);
-    if (Array.isArray(res.data)) {
-      saveStoredModuleList(endpoint, res.data);
-      return res.data;
-    }
-  } catch {
-    // Fallback to localStorage only if Mockoon server is offline
-  }
-  return getStoredModuleList<T>(endpoint);
+  return { items, total, page, limit };
 };
 
 export const fetchDashboardSummary = async (): Promise<DashboardSummary> => {
-  const [employees, departments, designations, actRes] = await Promise.all([
-    fetchModuleRecords('/employees'),
-    fetchModuleRecords('/departments'),
-    fetchModuleRecords('/designations'),
-    api.get<MakerCheckerRequest[]>('/activities').catch(() => null),
-  ]);
-
-  const requests =
-    actRes && Array.isArray(actRes.data) ? actRes.data : getStoredRequests();
+  const query = `
+    query {
+      dashboardSummary {
+        totalEmployees
+        totalDepartments
+        totalDesignations
+        pendingApprovals
+      }
+    }
+  `;
+  const data = await graphqlRequest<{
+    dashboardSummary: {
+      totalEmployees: number;
+      totalDepartments: number;
+      totalDesignations: number;
+      pendingApprovals: number;
+    };
+  }>(query);
 
   return {
-    totalEmployees: employees.length,
-    totalDepartments: departments.length,
-    totalDesignations: designations.length,
-    pendingRequests: requests.filter((item) => item.status === 'PENDING').length,
+    totalEmployees: data.dashboardSummary.totalEmployees,
+    totalDepartments: data.dashboardSummary.totalDepartments,
+    totalDesignations: data.dashboardSummary.totalDesignations,
+    pendingRequests: data.dashboardSummary.pendingApprovals,
   };
 };
 
@@ -153,23 +100,37 @@ export const submitMakerRequest = async (params: {
   oldData: Record<string, any> | null;
   newData: Record<string, any> | null;
 }): Promise<MakerCheckerRequest> => {
-  const requestId = `REQ-${Math.floor(1000 + Math.random() * 9000)}`;
-  const payload: MakerCheckerRequest = {
-    id: requestId,
-    module: params.module,
-    action: params.action,
-    targetId: params.targetId,
-    makerName: params.makerName,
-    createdAt: new Date().toISOString(),
-    status: 'PENDING',
-    oldData: params.oldData,
-    newData: params.newData,
+  const mutation = `
+    mutation Submit($input: MakerRequestInputInput!) {
+      submitMakerRequest(input: $input) {
+        id
+        module
+        action
+        targetId
+        makerName
+        createdAt
+        status
+        oldData
+        newData
+      }
+    }
+  `;
+
+  const data = await graphqlRequest<{ submitMakerRequest: any }>(mutation, {
+    input: {
+      module: params.module,
+      action: params.action,
+      targetId: params.targetId || null,
+      makerName: params.makerName,
+      oldData: params.oldData ? JSON.stringify(params.oldData) : null,
+      newData: params.newData ? JSON.stringify(params.newData) : null,
+    },
+  });
+
+  const raw = data.submitMakerRequest;
+  return {
+    ...raw,
+    oldData: raw.oldData ? JSON.parse(raw.oldData) : null,
+    newData: raw.newData ? JSON.parse(raw.newData) : null,
   };
-
-  await api.post('/activities', payload).catch(() => null);
-
-  const current = getStoredRequests();
-  saveStoredRequests([payload, ...current]);
-
-  return payload;
 };

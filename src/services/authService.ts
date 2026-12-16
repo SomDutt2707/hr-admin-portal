@@ -1,4 +1,4 @@
-import api from './api';
+import { graphqlRequest } from './api';
 import type { User } from '../types';
 
 export interface LoginResponse {
@@ -6,54 +6,48 @@ export interface LoginResponse {
   user: User;
 }
 
-const DEMO_USERS: Record<string, { password: string; user: User; token: string }> = {
-  maker1: {
-    password: 'maker@123',
-    token: 'mock-jwt-token-maker-001',
-    user: {
-      id: 'u-1',
-      name: 'Rahul Sharma (Maker)',
-      username: 'maker1',
-      role: 'MAKER',
-    },
-  },
-  checker1: {
-    password: 'checker@123',
-    token: 'mock-jwt-token-checker-002',
-    user: {
-      id: 'u-2',
-      name: 'Priya Verma (Checker)',
-      username: 'checker1',
-      role: 'CHECKER',
-    },
-  },
-  viewer1: {
-    password: 'viewer@123',
-    token: 'mock-jwt-token-viewer-003',
-    user: {
-      id: 'u-3',
-      name: 'Ankit Mehta (Viewer)',
-      username: 'viewer1',
-      role: 'VIEWER',
-    },
-  },
-};
-
 export const loginUser = async (username: string, password: string): Promise<LoginResponse> => {
+  const query = `
+    query Login($username: String!, $password: String!) {
+      login(username: $username, password: $password) {
+        success
+        message
+        token
+        user {
+          id
+          username
+          fullName
+          role
+        }
+      }
+    }
+  `;
+
   try {
-    const response = await api.post<LoginResponse>('/auth/login', { username, password });
-    return response.data;
+    const data = await graphqlRequest<{
+      login: {
+        success: boolean;
+        message: string;
+        token?: string;
+        user?: { id: string; username: string; fullName: string; role: any };
+      };
+    }>(query, { username, password });
+
+    if (!data.login.success || !data.login.user || !data.login.token) {
+      throw { response: { data: { message: data.login.message || 'Invalid username or password' } } };
+    }
+
+    return {
+      token: data.login.token,
+      user: {
+        id: data.login.user.id,
+        username: data.login.user.username,
+        name: data.login.user.fullName,
+        role: data.login.user.role,
+      },
+    };
   } catch (err: any) {
-    // If Mockoon explicitly returned 401/400 invalid credentials, throw error
-    if (err.response && (err.response.status === 401 || err.response.status === 400)) {
-      throw err;
-    }
-    // Fallback when Mockoon server is offline/unreachable
-    const cleanUser = username.trim().toLowerCase();
-    const record = DEMO_USERS[cleanUser];
-    if (record && record.password === password.trim()) {
-      return { token: record.token, user: record.user };
-    }
-    throw { response: { data: { message: 'Invalid username or password' } } };
+    if (err?.response) throw err;
+    throw { response: { data: { message: err?.message || 'Unable to connect to Quarkus GraphQL server' } } };
   }
 };
