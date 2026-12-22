@@ -10,7 +10,7 @@ import type { Employee } from '../../types';
 import Modal from '../../components/common/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
 
-const STRICT_EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+const STRICT_EMAIL_REGEX = /^(?!\.)(?!.*\.\.)[a-zA-Z0-9._%+-]+(?<!\.)@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/;
 
 const EmployeesPage: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -43,23 +43,26 @@ const EmployeesPage: React.FC = () => {
       .required('Employee ID is required (e.g. EMP-105)')
       .test('unique-emp-id', 'Employee ID already exists', (val) => {
         if (!val) return true;
-        return !employees.some(
+        return !(employees || []).some(
           (e) =>
-            e.employeeId.toLowerCase() === val.trim().toLowerCase() &&
-            e.id !== editingEmployee?.id
+            (e?.employeeId || '').toLowerCase() === val.trim().toLowerCase() &&
+            e?.id !== editingEmployee?.id
         );
       }),
-    fullName: Yup.string().trim().min(2, 'Minimum 2 characters required').required('Full name is required'),
+    fullName: Yup.string()
+      .trim()
+      .min(2, 'Minimum 2 characters required')
+      .required('Full name is required'),
     email: Yup.string()
       .trim()
-      .matches(STRICT_EMAIL_REGEX, 'Enter a valid email with domain (e.g. amit@company.com)')
       .required('Email is required')
+      .matches(STRICT_EMAIL_REGEX, 'Enter a valid email with domain (e.g. amit@company.com)')
       .test('unique-email', 'This email is already registered to another employee', (val) => {
         if (!val) return true;
-        return !employees.some(
+        return !(employees || []).some(
           (e) =>
-            e.email.toLowerCase() === val.trim().toLowerCase() &&
-            e.id !== editingEmployee?.id
+            (e?.email || '').toLowerCase() === val.trim().toLowerCase() &&
+            e?.id !== editingEmployee?.id
         );
       }),
     department: Yup.string().trim().required('Department is required'),
@@ -74,6 +77,8 @@ const EmployeesPage: React.FC = () => {
 
   const formik = useFormik({
     enableReinitialize: true,
+    validateOnChange: true,
+    validateOnBlur: true,
     initialValues: {
       employeeId: editingEmployee?.employeeId || '',
       fullName: editingEmployee?.fullName || '',
@@ -132,6 +137,12 @@ const EmployeesPage: React.FC = () => {
     },
   });
 
+  const handleCloseForm = () => {
+    setIsFormOpen(false);
+    setEditingEmployee(null);
+    formik.resetForm();
+  };
+
   const handleOpenAdd = () => {
     setEditingEmployee(null);
     formik.resetForm();
@@ -165,9 +176,10 @@ const EmployeesPage: React.FC = () => {
     }
   };
 
-  const paginatedEmployees = statusFilter === "ALL"
-    ? employees
-    : employees.filter((emp) => emp.status === statusFilter);
+  const paginatedEmployees =
+    statusFilter === 'ALL'
+      ? employees || []
+      : (employees || []).filter((emp) => emp.status === statusFilter);
 
   return (
     <div className="space-y-5">
@@ -258,7 +270,7 @@ const EmployeesPage: React.FC = () => {
                     <td className="py-3 px-4 text-slate-700">{emp.designation}</td>
                     <td className="py-3 px-4 text-slate-600">{emp.employeeType}</td>
                     <td className="py-3 px-4 font-medium text-slate-800">
-                      ₹{emp.salary.toLocaleString('en-IN')}
+                      ₹{Number(emp.salary || 0).toLocaleString('en-IN')}
                     </td>
                     <td className="py-3 px-4">
                       <StatusBadge status={emp.status} />
@@ -292,7 +304,9 @@ const EmployeesPage: React.FC = () => {
 
         <AstryxPagination
           currentPage={currentPage}
-          totalItems={statusFilter === "ALL" ? employeesPagination.total : paginatedEmployees.length}
+          totalItems={
+            statusFilter === 'ALL' ? employeesPagination.total : paginatedEmployees.length
+          }
           pageSize={pageSize}
           onPageChange={setCurrentPage}
         />
@@ -300,10 +314,7 @@ const EmployeesPage: React.FC = () => {
 
       <Modal
         isOpen={isFormOpen}
-        onClose={() => {
-          setIsFormOpen(false);
-          setEditingEmployee(null);
-        }}
+        onClose={handleCloseForm}
         title={editingEmployee ? 'Request Employee Update' : 'Request New Employee'}
       >
         <form onSubmit={formik.handleSubmit} className="space-y-4">
@@ -345,7 +356,7 @@ const EmployeesPage: React.FC = () => {
             <label className="block text-xs font-medium text-slate-700 mb-1">Work Email</label>
             <input
               name="email"
-              type="email"
+              type="text"
               placeholder="amit@company.com"
               value={formik.values.email}
               onChange={formik.handleChange}
@@ -437,7 +448,7 @@ const EmployeesPage: React.FC = () => {
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
-              onClick={() => setIsFormOpen(false)}
+              onClick={handleCloseForm}
               className="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 rounded-lg"
             >
               Cancel
